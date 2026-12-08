@@ -3,20 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Delícias da Roça — Cafeteria</title>
-<meta name="claude:search" content="Site de uma cafeteria artesanal à beira de um lago, com cardápio de cafés, bolos e salgados por categoria, dias de funcionamento com status do dia, como chegar e um formulário que monta a mensagem de encomenda ou dúvida. Visual em marrom escuro, bege e branco, com ilustração de xícara fumegante e um pato no lago. Landing page de café, coffee shop.">
-<meta name="description" content="Delícias da Roça: cafeteria artesanal no Lago dos Patos, em Monte Alegre do Sul (SP). Cafés, bolos e salgados fresquinhos, de quarta a domingo.">
+<title>Projeto Padaria — Cafeteria</title>
+<meta name="claude:search" content="Site de uma cafeteria artesanal sofisticada, com cardápio de cafés, confeitaria e salgados por categoria, vídeo em fotos do grão à xícara, dias de funcionamento e formulário de reserva de mesa que monta a mensagem para envio. Visual em marrom escuro, bege e branco, com tipografia serifada elegante e fotos de cafés. Landing page de café, coffee shop.">
+<meta name="description" content="Projeto Padaria: cafeteria artesanal com cafés preparados na hora, confeitaria do dia e reserva de mesa. Aberto de quarta a domingo.">
 <meta name="theme-color" content="#2a1a12">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Delícias da Roça — café à beira do Lago dos Patos">
-<meta property="og:description" content="Cafeteria artesanal em Monte Alegre do Sul. Cafés, bolos e salgados fresquinhos, de quarta a domingo.">
+<meta property="og:title" content="Projeto Padaria — cafeteria artesanal">
+<meta property="og:description" content="Cafés preparados na hora, confeitaria do dia e reserva de mesa. De quarta a domingo.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232a1a12'/%3E%3Cellipse cx='16' cy='16' rx='6' ry='9' fill='%23d9c2a3' transform='rotate(25 16 16)'/%3E%3Cpath d='M13 9c5 4 1 10 6 14' stroke='%232a1a12' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="css/style.css">
+<script>
+  /* Abertura em vídeo: uma vez por sessão, e nunca para quem pede menos movimento */
+  try {
+    var calm = localStorage.getItem("pp-calm") === "1";
+    if (calm) document.documentElement.classList.add("calm");
+    if (!calm && !sessionStorage.getItem("dr-intro") && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("intro");
+  } catch (e) {}
+</script>
 </head>
 <body>
+<div class="preloader" id="preloader" aria-hidden="true">
+  <video id="pre-video" muted playsinline preload="auto"></video>
+  <div class="pre-shade"></div>
+  <div class="pre-brand">
+    <svg viewBox="0 0 32 32"><use href="#bean"/></svg>
+    <p class="pre-name">Projeto Padaria</p>
+  </div>
+</div>
+<script>
+  /* Vídeo de abertura: toca só os primeiros 4 s enquanto o site vai se abrindo por trás */
+  (function () {
+    var root = document.documentElement, pre = document.getElementById("preloader");
+    if (!root.classList.contains("intro")) { pre.remove(); return; }
+    var v = document.getElementById("pre-video"), CUT = 4, done = false;
+    function finish() {
+      if (done) return; done = true;
+      try { sessionStorage.setItem("dr-intro", "1"); } catch (e) {}
+      pre.classList.add("out");
+      setTimeout(function () { v.pause(); pre.remove(); root.classList.remove("intro"); }, 500);
+    }
+    v.src = "video/cafe.mp4#t=0," + CUT;
+    v.addEventListener("timeupdate", function () { if (v.currentTime >= CUT) v.pause(); });
+    v.addEventListener("error", finish);
+    var p = v.play();
+    if (p && p.catch) p.catch(finish);
+    setTimeout(finish, CUT * 1000 + 200);
+  })();
+</script>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
 <!-- ============ HEADER ============ -->
@@ -24,15 +58,15 @@
   <div class="top-in">
     <a href="#inicio" class="logo" aria-label="Página inicial">
       <svg viewBox="0 0 32 32" aria-hidden="true"><use href="#bean"/></svg>
-      <span data-c="nome">Delícias da Roça</span>
+      <span data-c="nome">Projeto Padaria</span>
     </a>
     <nav class="nav" id="nav" aria-label="Principal">
       <a href="#cardapio">Cardápio</a>
       <a href="#a-casa">A casa</a>
-      <a href="#passeio">O passeio</a>
-      <a href="#visite">Dias e endereço</a>
-      <a href="#duvidas">Dúvidas</a>
-      <a href="#" data-maps class="btn btn-light nav-cta" target="_blank" rel="noopener">Como chegar</a>
+      <a href="#passo-a-passo">Do grão à xícara</a>
+      <a href="#ocasioes">Ocasiões</a>
+      <a href="#visite">Visite</a>
+      <a href="#reserva" class="btn btn-light nav-cta">Reservar mesa</a>
     </nav>
     <button class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Abrir menu">
       <span></span><span></span>
@@ -47,78 +81,28 @@
   <div class="hero-grid wrap">
     <div class="h-copy">
       <p class="status" id="status"><i></i><span>Abrimos de quarta a domingo</span></p>
-      <h1>Café da roça, à beira do Lago dos Patos.</h1>
-      <p class="lead">Cafeteria artesanal em Monte Alegre do Sul. Cafés, bolos e salgados fresquinhos para a pausa do passeio — de quarta a domingo.</p>
+      <h1>O café como ele merece ser servido.</h1>
+      <p class="lead">Cafeteria artesanal com cafés preparados na hora, confeitaria do dia e um salão pensado para quem não tem pressa. Reserve sua mesa.</p>
     </div>
-    <figure class="h-pic" aria-hidden="true">
-      <svg viewBox="0 0 520 560" class="scene">
-        <defs>
-          <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#f4ece1"/><stop offset="1" stop-color="#d9c2a3"/>
-          </linearGradient>
-          <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#c9ad8a"/><stop offset="1" stop-color="#b39270"/>
-          </linearGradient>
-          <linearGradient id="cupShade" x1="0" x2="1">
-            <stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#c9ad8a" stop-opacity=".55"/>
-          </linearGradient>
-          <radialGradient id="crema" cx=".45" cy=".45" r=".6">
-            <stop offset="0" stop-color="#b9875c"/><stop offset=".7" stop-color="#7a4a2c"/><stop offset="1" stop-color="#4a2a1a"/>
-          </radialGradient>
-          <clipPath id="arch"><path d="M30 560V250a230 230 0 0 1 460 0v310z"/></clipPath>
-        </defs>
-        <path d="M30 560V250a230 230 0 0 1 460 0v310z" fill="url(#glow)"/>
-        <circle cx="384" cy="176" r="50" fill="#fff" opacity=".55"/>
-        <g clip-path="url(#arch)">
-          <path d="M30 330c60-34 120-40 180-24s120 14 180-10 80-14 100-4v90H30z" fill="#b8a07f" opacity=".55"/>
-          <path d="M30 384h460v120H30z" fill="url(#lake)"/>
-          <g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55" class="ripples">
-            <path d="M48 420h40M66 440h28M402 410h44M430 432h34M120 460h30M384 456h26"/>
-          </g>
-          <g class="duck" transform="translate(56 360)">
-            <ellipse cx="38" cy="47" rx="36" ry="4" fill="#2a1a12" opacity=".16"/>
-            <path d="M12 18h11v16H12z" fill="#fff"/>
-            <path d="M10 30c0-10 12-12 24-8l16 2c8-6 16-2 16 6 0 10-10 15-26 15H22c-8 0-12-7-12-15z" fill="#fff"/>
-            <path d="M30 30c8-4 18-2 24 4-8 4-18 4-24-4z" fill="#e6d4bc"/>
-            <circle cx="17" cy="14" r="9" fill="#fff"/>
-            <path d="M8 12L-1 15.5 8 18z" fill="#c08a4e"/>
-            <circle cx="15" cy="12" r="1.8" fill="#2a1a12"/>
-          </g>
-        </g>
-        <path d="M30 500h460v60H30z" fill="#a98463"/>
-        <path d="M30 500h460v6H30z" fill="#c4a27f"/>
-        <g class="steam" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round">
-          <path d="M225 290c-18-30 18-46 0-80s16-48 4-74"/>
-          <path d="M262 286c-16-28 16-44 0-76s14-44 4-70"/>
-          <path d="M298 290c-18-30 18-46 0-80s16-48 4-74"/>
-        </g>
-        <ellipse cx="262" cy="512" rx="170" ry="22" fill="#2a1a12" opacity=".22"/>
-        <ellipse cx="262" cy="492" rx="160" ry="30" fill="#fff"/>
-        <ellipse cx="262" cy="498" rx="160" ry="26" fill="#e6d4bc" opacity=".6"/>
-        <ellipse cx="262" cy="488" rx="96" ry="14" fill="#efe4d4"/>
-        <path d="M362 360c62-10 66 78-6 84" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/>
-        <path d="M368 372c40-4 40 52-8 58" fill="none" stroke="#e6d4bc" stroke-width="6" stroke-linecap="round"/>
-        <path d="M150 330h224c-2 80-26 150-76 156h-72c-50-6-74-76-76-156z" fill="#fff"/>
-        <path d="M150 330h224c-2 80-26 150-76 156h-72c-50-6-74-76-76-156z" fill="url(#cupShade)"/>
-        <path d="M168 360c6 50 22 92 50 112" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".9"/>
-        <ellipse cx="262" cy="330" rx="112" ry="22" fill="#f3ebe0"/>
-        <ellipse cx="262" cy="332" rx="100" ry="17" fill="url(#crema)"/>
-        <path d="M262 342c-22-8-30-18-20-24 6-3 14 0 20 6 6-6 14-9 20-6 10 6 2 16-20 24z" fill="#efe4d4"/>
-        <g fill="#5a3824">
-          <use href="#beanShape" width="40" height="30" x="420" y="508" transform="rotate(30 440 522)"/>
-          <use href="#beanShape" width="40" height="30" x="44" y="516" transform="rotate(-14 64 530)"/>
-        </g>
-      </svg>
+    <figure class="h-pic">
+      <div class="h-photo">
+        <img src="img/espresso-mesa.jpg" width="1600" height="893" alt="Xícara de café com grãos espalhados sobre mesa de madeira rústica" fetchpriority="high">
+      </div>
+      <img class="h-round" src="img/cappuccino.jpg" width="1600" height="1600" alt="Cappuccino com desenho de folha no leite" loading="lazy">
+      <figcaption class="h-tag">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-cup"/></svg>
+        Mesas com reserva · quarta a domingo
+      </figcaption>
     </figure>
     <div class="h-act">
       <div class="ctas">
-        <a href="#cardapio" class="btn btn-light">Ver o cardápio</a>
-        <a href="#" data-maps class="btn btn-ghost" target="_blank" rel="noopener">Como chegar</a>
+        <a href="#reserva" class="btn btn-light">Reservar mesa</a>
+        <a href="#cardapio" class="btn btn-ghost">Ver o cardápio</a>
       </div>
       <ul class="h-facts">
-        <li><strong>Cafeteria artesanal</strong><span>coado, cappuccino e mais</span></li>
-        <li><strong>Bolos e salgados</strong><span>fresquinhos, para acompanhar</span></li>
-        <li><strong>Quarta a domingo</strong><span>no Lago dos Patos</span></li>
+        <li><strong>Preparo na hora</strong><span>do coado ao cappuccino</span></li>
+        <li><strong>Confeitaria do dia</strong><span>bolos, tortas e salgados</span></li>
+        <li><strong>Reserva de mesa</strong><span>de quarta a domingo</span></li>
       </ul>
     </div>
   </div>
@@ -126,8 +110,8 @@
 
 <div class="ticker" aria-hidden="true">
   <div class="ticker-in">
-    <span>Café coado</span><span>Cappuccino</span><span>Bolo de cenoura</span><span>Tortas</span><span>Scones</span><span>Salgados</span><span>Lago dos Patos</span>
-    <span>Café coado</span><span>Cappuccino</span><span>Bolo de cenoura</span><span>Tortas</span><span>Scones</span><span>Salgados</span><span>Lago dos Patos</span>
+    <span>Café coado</span><span>Cappuccino</span><span>Bolo de cenoura</span><span>Tortas</span><span>Scones</span><span>Salgados</span><span>Croissant</span>
+    <span>Café coado</span><span>Cappuccino</span><span>Bolo de cenoura</span><span>Tortas</span><span>Scones</span><span>Salgados</span><span>Croissant</span>
   </div>
 </div>
 
@@ -135,29 +119,32 @@
 <section class="band paper" id="a-casa">
   <div class="wrap">
     <div class="sec-head rv">
-      <h2>Um café com jeito de casa da roça</h2>
-      <p>Daqueles lugares onde o café vem com bolo, o tempo passa mais devagar e a vista é o lago.</p>
+      <h2>Feito à mão, servido com atenção</h2>
+      <p>Uma cafeteria artesanal para quem valoriza o que está na xícara — e o tempo de aproveitá-la.</p>
     </div>
+    <figure class="photo-wide rv">
+      <img src="img/cafeteria.jpg" width="1600" height="893" alt="Salão da cafeteria com mesas de madeira, plantas e balcão com doces e salgados" loading="lazy">
+    </figure>
     <div class="values">
       <article class="value rv">
         <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-cup"/></svg>
         <h3>Cafeteria artesanal</h3>
-        <p>Cafés preparados com cuidado, do coado ao cappuccino, servidos sem pressa.</p>
+        <p>Cada bebida é preparada no momento do pedido, do coado ao cappuccino.</p>
       </article>
       <article class="value rv">
         <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-croissant"/></svg>
-        <h3>Bolos e salgados fresquinhos</h3>
-        <p>Do bolo de cenoura às tortas e salgados: tudo para acompanhar a xícara.</p>
+        <h3>Confeitaria do dia</h3>
+        <p>Bolos, tortas e salgados fresquinhos, escolhidos para acompanhar o café.</p>
       </article>
       <article class="value rv">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-duck"/></svg>
-        <h3>À beira do Lago dos Patos</h3>
-        <p>Na área de lazer de Monte Alegre do Sul, com o lago e os patos ali do lado.</p>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-chair"/></svg>
+        <h3>Atendimento à mesa</h3>
+        <p>Um salão tranquilo, para conversar, trabalhar ou simplesmente desacelerar.</p>
       </article>
       <article class="value rv">
         <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-leaf"/></svg>
-        <h3>A parada certa do passeio</h3>
-        <p>Na volta da trilha da Fonte da Índia ou no roteiro pelo Circuito das Águas.</p>
+        <h3>Sua mesa garantida</h3>
+        <p>Reserve com antecedência e chegue sabendo que há um lugar esperando por você.</p>
       </article>
     </div>
   </div>
@@ -167,8 +154,8 @@
 <section class="band dark" id="cardapio">
   <div class="wrap">
     <div class="sec-head rv">
-      <h2>O que tem no balcão</h2>
-      <p>Cafés, bolos e salgados fresquinhos. As opções do dia você confere no balcão ou no nosso Instagram.</p>
+      <h2>Cardápio</h2>
+      <p>Cafés, confeitaria e salgados. As opções do dia variam — consulte no balcão.</p>
     </div>
     <div class="tabs" role="tablist" aria-label="Categorias do cardápio">
       <button role="tab" aria-selected="true" data-cat="cafes" id="tab-cafes">Cafés</button>
@@ -178,56 +165,86 @@
     <div class="menu-grid">
       <ul class="menu" id="menu" role="tabpanel" aria-labelledby="tab-cafes"></ul>
       <aside class="pick rv" aria-labelledby="pick-t">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-cup"/></svg>
-        <h3 id="pick-t">Depois da caminhada</h3>
-        <p>Um café coado bem quentinho e uma fatia de bolo de cenoura. Combinação simples, do jeito que a roça ensinou.</p>
-        <a href="#" data-maps class="btn btn-dark" target="_blank" rel="noopener">Como chegar ao lago</a>
+        <img class="pick-img" src="img/croissant.jpg" width="1600" height="1600" alt="Croissant dourado em prato de cerâmica" loading="lazy">
+        <h3 id="pick-t">Sugestão da casa</h3>
+        <p>Um café preparado na hora e algo do forno para acompanhar. A combinação mais simples continua sendo a melhor.</p>
+        <a href="#reserva" class="btn btn-dark">Reservar mesa</a>
       </aside>
     </div>
-    <p class="note">Cardápio resumido. Consulte opções do dia e preços no balcão.</p>
+    <p class="note">Cardápio resumido; opções e preços sujeitos a alteração — consulte no balcão. Tem alergia ou restrição alimentar? Avise a equipe antes de pedir: nossos produtos podem conter ou ter contato com alérgenos como glúten, leite, ovos e castanhas, e não podemos garantir a ausência de traços. Imagens meramente ilustrativas.</p>
   </div>
 </section>
 
-<!-- ============ O PASSEIO ============ -->
-<section class="band beige" id="passeio">
+<!-- ============ PASSO A PASSO (MOTION) ============ -->
+<section class="band paper" id="passo-a-passo">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <h2>Do grão à sua xícara</h2>
+      <p>O caminho de um bom café, passo a passo. Dê o play ou toque em uma etapa.</p>
+    </div>
+    <div class="mg rv" id="mg">
+      <div class="mg-stage" id="mg-stage">
+        <figure class="slide" data-i="0" style="--pos:50% 60%"><img src="img/graos-pacote.jpg" width="1600" height="1600" alt="Grãos de café torrados e pacote de café sobre mesa de madeira" loading="lazy"></figure>
+        <figure class="slide is-video" data-i="v"><video muted playsinline loop preload="none" poster="img/torra-poster.jpg" data-src="video/torra.mp4" aria-label="Grãos de café girando no torrador"></video></figure>
+        <figure class="slide" data-i="1" style="--pos:62% 50%"><img src="img/barista.jpg" width="1600" height="893" alt="Barista despejando leite vaporizado em uma xícara ao lado da máquina de espresso" loading="lazy"></figure>
+        <figure class="slide" data-i="2" style="--pos:50% 45%"><img src="img/cappuccino.jpg" width="1600" height="1600" alt="Cappuccino com desenho de folha feito no leite" loading="lazy"></figure>
+        <figure class="slide" data-i="3" style="--pos:74% 60%"><img src="img/espresso-mesa.jpg" width="1600" height="893" alt="Xícara de café servida sobre mesa de madeira rústica, com grãos ao redor" loading="lazy"></figure>
+        <figure class="slide" data-i="4" style="--pos:50% 50%"><img src="img/croissant.jpg" width="1600" height="1600" alt="Croissant em prato de cerâmica ao lado de um guardanapo" loading="lazy"></figure>
+        <figure class="slide" data-i="5" style="--pos:50% 55%"><img src="img/cafeteria.jpg" width="1600" height="893" alt="Salão da cafeteria com mesas de madeira, plantas e balcão" loading="lazy"></figure>
+        <p class="mg-chip" id="mg-chip" aria-hidden="true"></p>
+        <button class="mg-play" id="mg-play" type="button" aria-label="Reproduzir animação">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+        </button>
+      </div>
+      <div class="mg-cap" aria-live="polite">
+        <h3 id="mg-title">Tudo começa no grão</h3>
+        <p id="mg-desc"></p>
+      </div>
+      <div class="mg-steps" id="mg-steps" role="group" aria-label="Etapas do passo a passo"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OCASIÕES ============ -->
+<section class="band beige" id="ocasioes">
   <div class="wrap amb">
     <div class="sec-head rv">
-      <h2>Um café que faz parte do passeio</h2>
-      <p>Monte Alegre do Sul se visita sem pressa. A gente fica bem no meio do caminho.</p>
+      <h2>Para cada momento, uma mesa</h2>
+      <p>Do primeiro café do dia ao encontro do fim de tarde.</p>
     </div>
     <div class="moments">
       <article class="moment rv">
-        <span class="time">Depois da trilha</span>
-        <h3>Para recuperar o fôlego</h3>
-        <p>A trilha da Fonte da Índia começa perto do Lago dos Patos. Na volta, o café está logo ali.</p>
+        <span class="time">Manhã</span>
+        <h3>Café da manhã sem pressa</h3>
+        <p>Um café coado, algo do forno e o jornal — ou só o silêncio. O dia começa melhor assim.</p>
       </article>
       <article class="moment rv">
-        <span class="time">À tarde</span>
-        <h3>Para o café da tarde</h3>
-        <p>Bolo, café e uma pausa olhando o lago. Programa simples que sempre dá certo.</p>
+        <span class="time">Tarde</span>
+        <h3>Reuniões e conversas</h3>
+        <p>Um ambiente calmo para conversas de trabalho ou para colocar o assunto em dia.</p>
       </article>
       <article class="moment rv">
-        <span class="time">Fim de semana</span>
-        <h3>Para o roteiro em família</h3>
-        <p>Abrimos de quarta a domingo — incluindo o sábado e o domingo de quem vem conhecer o Circuito das Águas.</p>
+        <span class="time">Fim de tarde</span>
+        <h3>Encontros e celebrações</h3>
+        <p>Aniversários, reencontros, pequenos grupos. Reserve a mesa e informe a ocasião.</p>
       </article>
     </div>
   </div>
 </section>
 
-<!-- ============ COMO APROVEITAR ============ -->
-<section class="band dark" id="visita">
+<!-- ============ COMO RESERVAR ============ -->
+<section class="band dark" id="como-reservar">
   <div class="wrap proc">
     <div class="proc-head rv">
-      <h2>Como aproveitar sua visita</h2>
-      <p>Sem reserva, sem complicação: é chegar, escolher e se acomodar.</p>
-      <a href="#" data-maps class="btn btn-light" target="_blank" rel="noopener">Abrir no Google Maps</a>
+      <h2>Como reservar</h2>
+      <p>Leva menos de um minuto. A confirmação chega direto na conversa com a gente.</p>
+      <a href="#reserva" class="btn btn-light">Reservar agora</a>
     </div>
     <ol class="steps">
-      <li class="rv"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-duck"/></svg><div><h3>Chegue ao Lago dos Patos</h3><p>Fica na área de lazer de Monte Alegre do Sul. O Google Maps leva direto até nós.</p></div></li>
-      <li class="rv"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-croissant"/></svg><div><h3>Escolha no balcão</h3><p>Veja os bolos e salgados do dia e peça o seu café.</p></div></li>
-      <li class="rv"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-chair"/></svg><div><h3>Sente e desacelere</h3><p>Aproveite o café com calma, com o lago do lado.</p></div></li>
-      <li class="rv"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-cup"/></svg><div><h3>Quer levar para casa?</h3><p>Pergunte no balcão ou mande uma mensagem para consultar encomendas.</p></div></li>
+      <li class="rv"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-leaf"/></svg><div><h3>Escolha o dia e o horário</h3><p>Abrimos de quarta a domingo.</p></div></li>
+      <li class="rv"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-chair"/></svg><div><h3>Diga quantas pessoas</h3><p>E, se quiser, a ocasião ou alguma preferência de mesa.</p></div></li>
+      <li class="rv"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-drip"/></svg><div><h3>Envie a mensagem pronta</h3><p>O formulário monta o pedido; você só envia.</p></div></li>
+      <li class="rv"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-cup"/></svg><div><h3>Aguarde a confirmação</h3><p>Respondemos confirmando a disponibilidade da sua mesa.</p></div></li>
     </ol>
   </div>
 </section>
@@ -246,9 +263,9 @@
 <section class="band beige" id="visite">
   <div class="wrap visit">
     <div class="rv">
-      <h2>Venha tomar um café no lago</h2>
+      <h2>Visite a casa</h2>
       <address class="addr">
-        <strong data-c="endereco">Lago dos Patos</strong>
+        <strong data-c="endereco"></strong>
         <span data-c="cidade">Monte Alegre do Sul — SP</span>
         <span class="muted" data-c="referencia"></span>
       </address>
@@ -256,7 +273,7 @@
         <a class="btn btn-dark" data-maps href="#" target="_blank" rel="noopener">Como chegar</a>
         <a class="btn btn-line" data-contact href="#" target="_blank" rel="noopener">Falar com a gente</a>
       </div>
-      <p class="contact"><span data-if="telefoneExibicao">WhatsApp <span data-c="telefoneExibicao"></span> · </span>Instagram <a data-ig href="#" target="_blank" rel="noopener"></a></p>
+      <p class="contact"><span data-if="telefoneExibicao">WhatsApp <span data-c="telefoneExibicao"></span> </span><span data-if="instagram">· Instagram <a data-ig href="#" target="_blank" rel="noopener"></a> </span><span data-if="emailContato">· <a data-mail href="#"></a></span></p>
     </div>
     <div class="hours rv">
       <h3>Dias de funcionamento</h3>
@@ -271,48 +288,49 @@
 <section class="band paper" id="duvidas">
   <div class="wrap faq-wrap">
     <div class="sec-head rv">
-      <h2>Antes de vir, talvez você queira saber</h2>
-      <p>Não achou sua dúvida? Mande uma mensagem pelo formulário logo abaixo.</p>
+      <h2>Perguntas frequentes</h2>
+      <p>Não encontrou o que procurava? Envie sua dúvida pelo formulário abaixo.</p>
     </div>
     <div class="faq">
-      <details class="rv"><summary>Onde vocês ficam?</summary><p>No Lago dos Patos, na área de lazer de Monte Alegre do Sul (SP). Toque em "Como chegar" para abrir a rota no Google Maps.</p></details>
-      <details class="rv"><summary>Em que dias abre?</summary><p>De quarta a domingo. Segunda e terça estamos fechados. O horário de cada dia fica no destaque "Funcionamento" do nosso Instagram.</p></details>
-      <details class="rv"><summary>Preciso reservar?</summary><p>Não. É só chegar, escolher no balcão e aproveitar.</p></details>
-      <details class="rv"><summary>O que tem para comer?</summary><p>Cafés, bolos e salgados fresquinhos. As opções variam, então vale conferir no balcão o que tem no dia.</p></details>
-      <details class="rv"><summary>Dá para ir depois da trilha?</summary><p>Dá, e combina muito. A trilha da Fonte da Índia começa perto do Lago dos Patos, então o café fica no caminho de volta.</p></details>
-      <details class="rv"><summary>Vocês fazem encomendas?</summary><p>Mande uma mensagem pelo formulário abaixo contando o que precisa e para quando. A gente responde se consegue atender.</p></details>
+      <details class="rv"><summary>Preciso reservar?</summary><p>Não é obrigatório. A reserva garante sua mesa no horário escolhido; sem ela, atendemos conforme a disponibilidade do salão.</p></details>
+      <details class="rv"><summary>Como faço uma reserva?</summary><p>Preencha o formulário logo abaixo com data, horário e número de pessoas. A mensagem sai pronta para enviar, e confirmamos por lá.</p></details>
+      <details class="rv"><summary>Posso reservar para grupos?</summary><p>Sim. Informe o número de pessoas e a ocasião no formulário. Para grupos maiores, confirmamos a disponibilidade antes.</p></details>
+      <details class="rv"><summary>Em que dias vocês abrem?</summary><p>De quarta a domingo. Segunda e terça estamos fechados. Confira o horário de cada dia na seção “Visite”.</p></details>
+      <details class="rv"><summary>O que tem no cardápio?</summary><p>Cafés preparados na hora, confeitaria e salgados. As opções variam ao longo da semana.</p></details>
+      <details class="rv"><summary>Fazem encomendas?</summary><p>Envie uma mensagem pelo formulário contando o que precisa e para quando. Respondemos se conseguimos atender.</p></details>
     </div>
   </div>
 </section>
 
-<!-- ============ ENCOMENDA / CTA FINAL ============ -->
-<section class="band dark" id="encomenda">
+<!-- ============ RESERVA / CTA FINAL ============ -->
+<section class="band dark beans-bg" id="reserva">
   <div class="wrap res">
     <div class="res-copy rv">
-      <h2>Quer encomendar ou tirar uma dúvida?</h2>
-      <p>Preencha em 30 segundos. A mensagem sai pronta, é só enviar para a gente.</p>
+      <h2>Reserve sua mesa</h2>
+      <p>Escolha o dia, o horário e quantas pessoas. A mensagem sai pronta para enviar, e confirmamos a sua reserva.</p>
       <ul class="checks">
-        <li>Consulte bolos e salgados para levar</li>
-        <li>Combine o dia e o horário de retirada</li>
-        <li>Sem cadastro: resposta direto na conversa</li>
+        <li>Sem cadastro: tudo pela conversa</li>
+        <li>Mesas para dois ou para pequenos grupos</li>
+        <li>Também recebemos encomendas e dúvidas</li>
       </ul>
     </div>
     <form class="form rv" id="form" novalidate>
+      <div class="f">
+        <label for="f-tipo">O que você deseja?</label>
+        <select id="f-tipo" name="tipo">
+          <option value="Reserva de mesa">Reservar mesa</option>
+          <option value="Encomenda">Fazer encomenda</option>
+          <option value="Dúvida">Tirar uma dúvida</option>
+        </select>
+      </div>
       <div class="f">
         <label for="f-nome">Seu nome</label>
         <input id="f-nome" name="nome" autocomplete="name" required minlength="2">
         <small class="err" id="e-nome"></small>
       </div>
-      <div class="f">
-        <label for="f-tipo">O que você precisa?</label>
-        <select id="f-tipo" name="tipo">
-          <option value="Encomenda">Fazer encomenda</option>
-          <option value="Dúvida">Tirar uma dúvida</option>
-        </select>
-      </div>
       <div class="f-row" id="row-when">
         <div class="f">
-          <label for="f-data">Data de retirada</label>
+          <label for="f-data" id="l-data">Data</label>
           <input id="f-data" name="data" type="date">
           <small class="err" id="e-data"></small>
         </div>
@@ -321,13 +339,19 @@
           <input id="f-hora" name="hora" type="time">
           <small class="err" id="e-hora"></small>
         </div>
+        <div class="f" id="f-pessoas-w">
+          <label for="f-pessoas">Pessoas</label>
+          <input id="f-pessoas" name="pessoas" type="number" min="1" max="20" value="2" inputmode="numeric">
+          <small class="err" id="e-pessoas"></small>
+        </div>
       </div>
       <div class="f">
-        <label for="f-msg">O que você quer? <span class="opt">(ou sua dúvida)</span></label>
-        <textarea id="f-msg" name="msg" rows="3" placeholder="Ex.: um bolo de cenoura inteiro e 10 salgados"></textarea>
+        <label for="f-msg" id="l-msg">Observações <span class="opt">(opcional)</span></label>
+        <textarea id="f-msg" name="msg" rows="3" placeholder="Ex.: aniversário, mesa mais reservada, cadeira para criança…"></textarea>
         <small class="err" id="e-msg"></small>
       </div>
-      <button class="btn btn-light btn-full" type="submit">Montar minha mensagem</button>
+      <button class="btn btn-light btn-full" type="submit">Montar minha reserva</button>
+      <p class="form-note">Nada é enviado por este formulário: ele só monta o texto para você enviar pelo nosso canal de atendimento. Os dados que você compartilhar na conversa são tratados conforme a <a href="privacidade.html">Política de Privacidade</a>.</p>
       <div class="sent" id="sent" hidden>
         <p id="sent-help"></p>
         <pre id="sent-text"></pre>
@@ -345,23 +369,37 @@
 <footer class="foot">
   <div class="wrap foot-in">
     <div>
-      <a href="#inicio" class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#bean"/></svg><span data-c="nome">Delícias da Roça</span></a>
-      <p class="muted">Cafeteria artesanal. Cafés, bolos e salgados fresquinhos no Lago dos Patos.</p>
+      <a href="#inicio" class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#bean"/></svg><span data-c="nome">Projeto Padaria</span></a>
+      <p class="muted">Cafeteria artesanal. Cafés preparados na hora, confeitaria do dia e reserva de mesa.</p>
     </div>
     <nav aria-label="Rodapé">
-      <a href="#cardapio">Cardápio</a><a href="#passeio">O passeio</a><a href="#visite">Dias e endereço</a><a href="#encomenda">Encomendas</a>
+      <a href="#cardapio">Cardápio</a><a href="#ocasioes">Ocasiões</a><a href="#visite">Visite</a><a href="#reserva">Reservas</a>
     </nav>
-    <div class="muted foot-c">
-      <span data-c="endereco"></span><br><span data-c="cidade"></span><br>
-      Instagram <a data-ig href="#" target="_blank" rel="noopener"></a>
+    <div class="foot-c">
+      <span data-if="endereco"><span data-c="endereco"></span><br></span><span data-c="cidade"></span><br>
+      <span data-if="instagram">Instagram <a data-ig href="#" target="_blank" rel="noopener"></a><br></span>
+      <span data-if="emailContato"><a data-mail href="#"></a></span>
     </div>
   </div>
-  <p class="wrap copy">© <span id="year"></span> <span data-c="nome"></span>. Todos os direitos reservados.</p>
+  <div class="wrap foot-legal">
+    <nav aria-label="Informações legais">
+      <a href="privacidade.html">Política de Privacidade</a>
+      <a href="termos.html">Termos de Uso</a>
+      <a href="cookies.html">Política de Cookies</a>
+      <a href="acessibilidade.html">Acessibilidade</a>
+      <button type="button" class="link-btn" data-cookie-prefs>Preferências de cookies</button>
+      <button type="button" class="link-btn" data-calm-toggle>Reduzir animações</button>
+    </nav>
+    <p class="copy-legal">
+      © <span id="year"></span> <span data-c="nome"></span><span data-if="razaoSocial"> · <span data-c="razaoSocial"></span></span><span data-if="cnpj"> · CNPJ <span data-c="cnpj"></span></span>. Todos os direitos reservados.
+      Imagens meramente ilustrativas. Preços e disponibilidade sujeitos a alteração.
+    </p>
+  </div>
 </footer>
 
 <div class="mbar" id="mbar">
   <a href="#cardapio" class="btn btn-ghost">Cardápio</a>
-  <a href="#" data-maps class="btn btn-light" target="_blank" rel="noopener">Como chegar</a>
+  <a href="#reserva" class="btn btn-light">Reservar mesa</a>
 </div>
 
 <!-- Ícones reutilizáveis -->
@@ -375,11 +413,12 @@
   <symbol id="i-leaf" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 38C10 18 22 8 40 8c0 18-10 30-30 30z"/><path d="M10 38L28 20"/></g></symbol>
   <symbol id="i-fire" viewBox="0 0 48 48"><path d="M24 6c2 8 12 12 12 24a12 12 0 0 1-24 0c0-6 3-9 6-12 0 4 2 6 4 6 0-8 0-12 2-18z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
   <symbol id="i-grind" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18h20l-3 22H17z"/><path d="M12 18h24M24 18V10h10"/></g></symbol>
-  <symbol id="i-duck" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 26c0-5 5-7 10-5l11 1c4-4 9-3 10 2 1 8-6 12-15 12h-6c-6 0-10-4-10-10z"/><path d="M13 23v-7a5 5 0 1 1 10 0v6"/><path d="M13 15l-6 2 6 2M6 42h36"/></g></symbol>
   <symbol id="i-cup" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 18h26v8a11 11 0 0 1-11 11h-4A11 11 0 0 1 8 26z"/><path d="M34 21h3a4 4 0 0 1 0 8h-4M6 42h30M18 6c-2 3 2 5 0 8M26 6c-2 3 2 5 0 8"/></g></symbol>
 </svg>
 
 <script src="js/config.js"></script>
 <script src="js/main.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/legal.js"></script>
 </body>
 </html>
